@@ -46,38 +46,208 @@ This project will be developed in Python 3.9+ and will primarily use the followi
 ├── plan.md
 ├── README.md
 ├── test.md
-└── UI.md
+├── UI.md
+├── create_sample_audio.py  # Sample data generator
+└── teach.md               # Teaching guide
 ```
 
-## Installation
+## Installation & Setup
 
-1.  Clone the repository:
-    ```bash
-    git clone <your-repo-url>
-    cd EigenBeats
-    ```
+### Prerequisites
+- Python 3.9+
+- pip package manager
+- Audio files (MP3, WAV, FLAC, OGG, or M4A format)
 
-2.  Create and activate a virtual environment:
-    ```bash
-    python -m venv venv
-    source venv/bin/activate
-    ```
+### Step 1: Clone and Setup Environment
+```bash
+# Clone the repository
+git clone https://github.com/Chamath-Adithya/EigenBeats.git
+cd EigenBeats
 
-3.  Install the required dependencies:
-    ```bash
-    pip install -r requirements.txt
-    ```
+# Create virtual environment
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-## Usage
+# Install dependencies
+pip install numpy librosa scikit-learn tqdm joblib matplotlib pydub
+```
 
-The project is run via command-line scripts.
+### Step 2: Prepare Audio Data
+Add your audio files to the `data/raw/` directory:
+```bash
+# Supported formats: MP3, WAV, FLAC, OGG, M4A
+mkdir -p data/raw
+# Copy your audio files here, e.g.:
+# cp ~/Music/*.mp3 data/raw/
+```
 
-1.  **Process Data and Train Model**:
-    ```bash
-    python src/models/train_pca.py
-    ```
+**For Testing**: Use the included sample generator:
+```bash
+python create_sample_audio.py
+```
 
-2.  **Find Similar Songs**:
-    ```bash
-    python src/query.py --track_id <ID_of_a_song_in_your_dataset>
-    ```
+## Usage Guide
+
+### Complete Pipeline (3 Steps)
+
+#### Step 1: Extract Audio Features
+```bash
+python src/process_features.py
+```
+**What it does:**
+- Scans `data/raw/` for audio files
+- Extracts MFCCs (20 coefficients) and Chroma features (12 bins)
+- Aggregates features using mean and standard deviation
+- Saves 64-dimensional feature vectors to `data/processed/features_v1.pkl`
+
+**Output:**
+```
+Found 10 audio files in /home/user/EigenBeats/data/raw
+Extracting features from audio files...
+100%|████████████████████████████████████████| 10/10 [00:17<00:00, 1.71s/it]
+Successfully processed 10 out of 10 files
+Saved features to data/processed/features_v1.pkl
+Feature matrix shape: 10 x 64
+```
+
+#### Step 2: Train PCA Model
+```bash
+python src/models/train_pca.py
+```
+**What it does:**
+- Loads extracted features
+- Standardizes data (mean=0, variance=1)
+- Determines optimal number of PCA components (95% variance)
+- Trains PCA model and creates "Audio DNA" vectors
+- Saves model, scaler, and DNA vectors
+
+**Output:**
+```
+Starting PCA training for EigenBeats v1.0...
+Loaded feature matrix: (10, 64)
+Explained variance with 6 components: 0.965
+Optimal number of PCA components: 6
+Trained PCA with 6 components
+Created Audio DNA with shape: (10, 6)
+PCA training completed successfully!
+```
+
+#### Step 3: Find Similar Songs
+```bash
+# Basic query
+python src/query.py --track_id sample_001
+
+# Get top 5 similar songs
+python src/query.py --track_id sample_001 --top_k 5
+```
+
+**Sample Output:**
+```
+🎵 EigenBeats: Songs similar to 'sample_001'
+==================================================
+ 1. sample_008      - Similarity:  10.6%
+ 2. sample_003      - Similarity:   2.2%
+ 3. sample_004      - Similarity:  -4.1%
+ 4. sample_005      - Similarity: -11.0%
+ 5. sample_006      - Similarity: -16.9%
+==================================================
+```
+
+### Understanding the Output
+
+#### Similarity Scores
+- **Range**: -100% to +100% (cosine similarity)
+- **Interpretation**:
+  - **High positive** (>50%): Very similar songs
+  - **Moderate positive** (10-50%): Somewhat similar
+  - **Near zero/low negative**: Different songs
+  - **High negative** (<-50%): Very different/opposite characteristics
+
+#### Audio DNA Vectors
+- **Dimensions**: Typically 6-10 components (captures 95%+ variance)
+- **Representation**: Mathematical fingerprint of audio content
+- **Storage**: NumPy array saved as `data/processed/audio_dna_pca.npy`
+
+#### Feature Analysis
+- **MFCCs**: 20 coefficients × 2 stats (mean, std) = 40 features
+- **Chroma**: 12 bins × 2 stats (mean, std) = 24 features
+- **Total**: 64-dimensional feature space per song
+
+## Quick Start with Sample Data
+
+```bash
+# 1. Setup environment
+python3 -m venv venv
+source venv/bin/activate
+pip install numpy librosa scikit-learn tqdm joblib matplotlib pydub
+
+# 2. Generate sample audio
+python create_sample_audio.py
+
+# 3. Process features
+python src/process_features.py
+
+# 4. Train model
+python src/models/train_pca.py
+
+# 5. Query similar songs
+python src/query.py --track_id sample_001
+```
+
+## Troubleshooting
+
+### Common Issues
+
+**"ModuleNotFoundError: No module named 'src'"**
+```bash
+# Set Python path
+export PYTHONPATH=/path/to/EigenBeats:$PYTHONPATH
+# Or run with:
+PYTHONPATH=/path/to/EigenBeats python src/process_features.py
+```
+
+**"No audio files found"**
+- Check that audio files are in `data/raw/`
+- Ensure files have supported extensions (.mp3, .wav, .flac, .ogg, .m4a)
+- Verify file permissions
+
+**"Track ID not found"**
+- Use exact filename without extension as track ID
+- List available tracks: check `data/processed/features_v1.pkl` or run data_loader.py
+
+### File Structure After Processing
+```
+data/
+├── raw/
+│   ├── song1.mp3
+│   └── song2.wav
+└── processed/
+    ├── features_v1.pkl          # Raw features + track IDs
+    ├── audio_dna_pca.npy        # PCA-transformed DNA vectors
+    ├── pca_model.pkl            # Trained PCA model
+    ├── scaler.pkl               # Feature scaler
+    └── pca_variance_analysis.png # Variance plot
+```
+
+## Advanced Usage
+
+### Custom Feature Extraction
+Modify `src/feature_extraction.py` to add new features:
+```python
+# Add spectral centroid features
+def extract_spectral_centroid(audio, sr):
+    centroid = librosa.feature.spectral_centroid(y=audio, sr=sr)
+    return np.mean(centroid), np.std(centroid)
+```
+
+### Different Similarity Metrics
+The system uses cosine similarity, but you can modify `src/query.py` to use:
+- Euclidean distance
+- Manhattan distance
+- Pearson correlation
+
+### Batch Processing
+For large datasets, modify `src/process_features.py` to:
+- Process files in batches
+- Save intermediate results
+- Resume processing on interruption
