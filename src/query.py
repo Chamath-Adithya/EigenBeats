@@ -96,7 +96,7 @@ def display_results(query_track_id: str, similar_songs: list[tuple[str, float]])
 
     for i, (track_id, similarity) in enumerate(similar_songs, 1):
         similarity_percent = similarity * 100
-        print("2d")
+        print(f"{i:2d}. {track_id:<15} - Similarity: {similarity_percent:5.1f}%")
 
     print("\n" + "=" * 50)
 
