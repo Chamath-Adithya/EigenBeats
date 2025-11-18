@@ -92,7 +92,8 @@ python create_sample_audio.py
 
 #### Step 1: Extract Audio Features
 ```bash
-python src/process_features.py
+source venv/bin/activate  # Activate virtual environment
+python -m src.process_features
 ```
 **What it does:**
 - Scans `data/raw/` for audio files
@@ -113,7 +114,8 @@ Feature matrix shape: 7997 x 64
 
 #### Step 2: Train PCA Model
 ```bash
-python src/models/train_pca.py
+source venv/bin/activate  # Activate virtual environment (if not already)
+python -m src.models.train_pca
 ```
 **What it does:**
 - Loads extracted features
@@ -135,16 +137,31 @@ PCA training completed successfully!
 
 #### Step 3: Find Similar Songs
 ```bash
-# Basic query
-python src/query.py --track_id sample_001
+# Activate virtual environment (if not already)
+source venv/bin/activate
+
+# Basic query (replace 000002 with a valid track ID from your dataset)
+python -m src.query --track_id 000002
 
 # Get top 5 similar songs
-python src/query.py --track_id sample_001 --top_k 5
+python -m src.query --track_id 000002 --top_k 5
 ```
 
 **Sample Output:**
 ```
-🎵 EigenBeats: Songs similar to 'sample_001'
+🎵 EigenBeats: Songs similar to '000002'
+ 1. 110263          - Similarity:  67.5%
+ 2. 144941          - Similarity:  65.3%
+ 3. 110261          - Similarity:  64.4%
+ 4. 145703          - Similarity:  64.3%
+ 1. sample_008      - Similarity:  10.6%
+ 2. sample_003      - Similarity:   2.2%
+ 3. sample_004      - Similarity:  -4.1%
+ 4. sample_005      - Similarity: -11.0%
+ 5. sample_006      - Similarity: -16.9%
+```
+ 5. 078848          - Similarity:  61.3%
+```
 ==================================================
  1. sample_008      - Similarity:  10.6%
  2. sample_003      - Similarity:   2.2%
@@ -186,13 +203,13 @@ pip install numpy librosa scikit-learn tqdm joblib matplotlib pydub
 python create_sample_audio.py
 
 # 3. Process features
-python src/process_features.py
+python -m src.process_features
 
 # 4. Train model
-python src/models/train_pca.py
+python -m src.models.train_pca
 
-# 5. Query similar songs
-python src/query.py --track_id sample_001
+# 5. Query similar songs (replace 000002 with a valid track ID)
+python -m src.query --track_id 000002
 ```
 
 ## Troubleshooting
