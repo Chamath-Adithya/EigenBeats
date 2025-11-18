@@ -288,8 +288,8 @@ plt.show()
 from sklearn.decomposition import PCA
 import numpy as np
 
-# Load your features
-features = np.random.randn(100, 64)  # Simulated features
+# Load your features (e.g., from EigenBeats processing 8000 songs)
+features = np.random.randn(7997, 64)  # Real EigenBeats features shape
 
 # Fit PCA
 pca = PCA()

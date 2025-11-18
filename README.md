@@ -102,12 +102,13 @@ python src/process_features.py
 
 **Output:**
 ```
-Found 10 audio files in /home/user/EigenBeats/data/raw
+Found 8000 audio files in /home/chamath-adithya/Documents/EigenBeats/data/raw
+Sample files: ['000002', '000005', '000010', '000140', '000141']...
 Extracting features from audio files...
-100%|████████████████████████████████████████| 10/10 [00:17<00:00, 1.71s/it]
-Successfully processed 10 out of 10 files
-Saved features to data/processed/features_v1.pkl
-Feature matrix shape: 10 x 64
+100%|████████████████████████████████████████| 8000/8000 [18:21<00:00, 7.27it/s]
+Successfully processed 7997 out of 8000 files
+Saved features to /home/chamath-adithya/Documents/EigenBeats/data/processed/features_v1.pkl
+Feature matrix shape: 7997 x 64
 ```
 
 #### Step 2: Train PCA Model

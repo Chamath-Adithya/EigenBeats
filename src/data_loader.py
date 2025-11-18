@@ -55,6 +55,7 @@ def get_track_ids(audio_files: List[str]) -> List[str]:
 def load_audio_dataset(data_dir: str = RAW_DATA_DIR) -> Tuple[List[str], List[str]]:
     """
     Loads the audio dataset by scanning for files and extracting track IDs.
+    Handles nested directory structures like FMA dataset.
 
     Args:
         data_dir (str): Directory to scan for audio files. Defaults to RAW_DATA_DIR.
@@ -66,6 +67,8 @@ def load_audio_dataset(data_dir: str = RAW_DATA_DIR) -> Tuple[List[str], List[st
     track_ids = get_track_ids(audio_files)
 
     print(f"Found {len(audio_files)} audio files in {data_dir}")
+    if len(audio_files) > 0:
+        print(f"Sample files: {track_ids[:5]}...")
     return audio_files, track_ids
 
 
