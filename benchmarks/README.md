@@ -45,16 +45,29 @@ cross-artist candidates and cosine ranking as the other baselines.
 | Chroma only | 24 | 0.00 | 0.00 |
 | MFCC only | 40 | 1.00 | 1.00 |
 | Feature autoencoder | 14 | 0.00 | 0.00 |
+| MERT-v1-95M | 768 | 0.00 | 0.00 |
 
 Each hit moves the measured hit rate by 0.50. The result checks the pipeline
 and gives no basis for choosing a winner. The ESC-10/YAMNet results concern
 environmental audio and use a different evaluation.
 
 [MERT-v1-95M](https://huggingface.co/m-a-p/MERT-v1-95M/tree/12af15fef9d0ac838c3f475bfbbf26d2060dd4f5)
-is a music-specific research candidate with CC BY-NC 4.0 terms, 24 kHz input
-and custom inference code. A research run should review that code and the
-checkpoint terms, pin the revision, select a layer and time pooling in advance,
-and record the chosen clip boundaries and preprocessing. MERT and CLAP were
-not run in this comparison and neither checkpoint is included in the package.
-Use the external NPZ interface on a larger license-verified collection before
+uses CC BY-NC 4.0 checkpoint terms and custom inference code. This run used
+PyTorch 2.8.0+cpu, Transformers 4.51.3 and the pinned files checked by
+`extract_mert.py`. Download only the files listed in the script from that
+revision to a local directory and review the custom code before running it.
+The extractor uses evaluation mode on CPU, mono 24 kHz audio, sequential
+non-overlapping five-second blocks, checkpoint normalization and a track-level
+mean of all final-layer time frames. A tail shorter than 400 samples is folded
+into the preceding block. No model fitting or layer selection uses the test
+tracks.
+
+```sh
+HF_HUB_OFFLINE=1 python -m benchmarks.extract_mert /tmp/eigen-freetzan/tracks.csv /path/to/mert /tmp/mert.npz
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m benchmarks.compare /tmp/eigen-freetzan/tracks.csv --k 1 --embedding mert=/tmp/mert.npz
+```
+
+CLAP remains an unrun comparator. Model files and audio stay outside the
+release archives. Pretraining overlap is unverified. Use a larger
+license-verified collection with pre-registered relevance judgments before
 claiming a retrieval improvement.
