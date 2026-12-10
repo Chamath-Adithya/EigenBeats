@@ -15,6 +15,10 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install . build twine
       - run: MPLBACKEND=Agg python -m unittest discover -s tests -v
+      - name: Exercise the music comparison on generated audio
+        run: |
+          python -m benchmarks.make_smoke_dataset "$RUNNER_TEMP/eigen-smoke"
+          python -m benchmarks.compare "$RUNNER_TEMP/eigen-smoke/tracks.csv" --k 1
       - run: python -m build && python -m twine check dist/*
       - run: |
           python -m venv /tmp/eigenbeats-wheel
