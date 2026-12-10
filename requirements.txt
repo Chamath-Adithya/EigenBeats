@@ -4,5 +4,7 @@ librosa
 scikit-learn
 tqdm
 joblib
+matplotlib
+pydub
 # tensorflow # For v2.0, but good to include early for environment setup
 # pytorch # Alternative to tensorflow, choose one for v2.0
