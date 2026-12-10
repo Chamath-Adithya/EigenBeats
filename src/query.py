@@ -5,7 +5,7 @@ Finds similar songs to a given track using cosine similarity on Audio DNA vector
 
 import numpy as np
 import argparse
-from sklearn.metrics.pairwise import cosine_similarity
+from src.index import CosineIndex
 from src.config import AUDIO_DNA_INDEX_FILE, AUDIO_DNA_PCA_FILE
 from src.process_features import load_features
 import os
@@ -54,29 +54,10 @@ def find_similar_songs(query_track_id: str, audio_dna: np.ndarray, track_ids: li
     Returns:
         List of (track_id, similarity_score) tuples
     """
-    # Find the index of the query track
     if query_track_id not in track_ids:
         print(f"Track ID '{query_track_id}' not found in the dataset.")
-        print(f"Available tracks: {track_ids[:10]}...")  # Show first 10
         return []
-
-    query_idx = track_ids.index(query_track_id)
-    query_vector = audio_dna[query_idx].reshape(1, -1)
-
-    # Compute cosine similarity with all other tracks
-    similarities = cosine_similarity(query_vector, audio_dna)[0]
-
-    sorted_indices = np.argsort(-similarities, kind="stable")
-    top_indices = sorted_indices[sorted_indices != query_idx][:max(0, top_k)]
-
-    # Create results list
-    results = []
-    for idx in top_indices:
-        track_id = track_ids[idx]
-        similarity = similarities[idx]
-        results.append((track_id, similarity))
-
-    return results
+    return CosineIndex(audio_dna, track_ids).neighbors(query_track_id, top_k)
 
 
 def display_results(query_track_id: str, similar_songs: list[tuple[str, float]]):

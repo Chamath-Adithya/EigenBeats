@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eigenbeats"
+version = "0.2.0"
+description = "Local audio similarity search and reproducible retrieval baselines"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26,<3",
+  "scipy>=1.11,<2",
+  "librosa>=0.11,<0.12",
+  "scikit-learn>=1.6,<2",
+  "soundfile>=0.12,<1",
+  "matplotlib>=3.8,<4",
+  "tqdm>=4.66,<5",
+]
+
+[project.urls]
+Repository = "https://github.com/Chamath-Adithya/EigenBeats"
+
+[project.scripts]
+eigenbeats = "src.cli:main"
+eigenbeats-benchmark = "src.benchmark:main"
+
+[tool.setuptools.packages.find]
+include = ["src", "src.*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+src = ["demo.html"]

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>EigenBeats listening demo</title>
+<style>
+  :root { color-scheme: dark; font: 100% system-ui; background: #111b22; color: #eff8fa; }
+  main { max-width: 43rem; padding: clamp(1rem, 5vw, 3rem); margin: auto; }
+  h1 { color: #aaf4d2; font-size: clamp(2rem, 10vw, 4rem); margin: 0; }
+  select { display: block; margin: .4rem 0 1rem; padding: .6rem; font: inherit; max-width: 100%; }
+  audio { display: block; width: 100%; margin: .5rem 0; }
+  li { padding: .75rem 0; border-bottom: 1px solid #5e7a85; }
+  :focus-visible { outline: 3px solid #ffdb8d; outline-offset: 3px; }
+</style>
+<main>
+  <h1>EigenBeats</h1>
+  <p>Listen to a generated tone and hear its nearest matches by cosine similarity.</p>
+  <label for="track">Reference clip</label>
+  <select id="track" disabled></select>
+  <audio controls preload="none" id="reference" aria-label="Listen to the reference clip"></audio>
+  <h2>Nearest matches</h2>
+  <p id="status" role="status">Loading sample clips…</p>
+  <ol id="matches"></ol>
+</main>
+<script>
+const track = document.querySelector('#track');
+const status = document.querySelector('#status');
+const matches = document.querySelector('#matches');
+const reference = document.querySelector('#reference');
+const label = file => file.slice(0, -4);
+const audioUrl = file => 'audio/' + encodeURIComponent(file);
+
+async function load() {
+  const response = await fetch('results.json');
+  if (!response.ok) throw new Error('Unable to load sample results');
+  const results = await response.json();
+  for (const name of Object.keys(results)) {
+    track.add(new Option(label(name), name));
+  }
+  function update() {
+    reference.src = audioUrl(track.value);
+    matches.replaceChildren();
+    for (const [name, cosine] of results[track.value]) {
+      const item = document.createElement('li');
+      item.textContent = label(name) + ' · cosine ' + cosine.toFixed(3);
+      const player = document.createElement('audio');
+      player.controls = true;
+      player.preload = 'none';
+      player.src = audioUrl(name);
+      player.setAttribute('aria-label', 'Listen to ' + label(name));
+      item.append(player);
+      matches.append(item);
+    }
+    status.textContent = matches.children.length + ' matches for ' + label(track.value);
+  }
+  track.disabled = false;
+  track.addEventListener('change', update);
+  update();
+}
+load().catch(() => { status.textContent = 'Could not load the sample clips. Reload to try again.'; });
+</script>
+</html>
