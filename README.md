@@ -69,7 +69,7 @@ python3 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
-pip install numpy librosa scikit-learn tqdm joblib matplotlib pydub
+python -m pip install -r requirements.txt
 ```
 
 ### Step 2: Prepare Audio Data
@@ -197,7 +197,7 @@ python -m src.query --track_id 000002 --top_k 5
 # 1. Setup environment
 python3 -m venv venv
 source venv/bin/activate
-pip install numpy librosa scikit-learn tqdm joblib matplotlib pydub
+python -m pip install -r requirements.txt
 
 # 2. Generate sample audio
 python create_sample_audio.py
@@ -269,3 +269,8 @@ For large datasets, modify `src/process_features.py` to:
 - Process files in batches
 - Save intermediate results
 - Resume processing on interruption
+
+
+### Local model artifacts
+
+Retrain with `python -m src.models.train_pca` to generate a query index that stores vectors and track IDs together. Queries can still read legacy artifacts. Only load legacy feature and model pickles created locally or obtained from a trusted source.

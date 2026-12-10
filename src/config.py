@@ -24,6 +24,7 @@ PCA_COMPONENTS = None  # Will be set after analysis
 # File paths for saved models and data
 FEATURES_FILE = os.path.join(PROCESSED_DATA_DIR, 'features_v1.pkl')
 AUDIO_DNA_PCA_FILE = os.path.join(PROCESSED_DATA_DIR, 'audio_dna_pca.npy')
+AUDIO_DNA_INDEX_FILE = os.path.join(PROCESSED_DATA_DIR, 'audio_dna_index.npz')
 PCA_MODEL_FILE = os.path.join(PROCESSED_DATA_DIR, 'pca_model.pkl')
 SCALER_FILE = os.path.join(PROCESSED_DATA_DIR, 'scaler.pkl')
 

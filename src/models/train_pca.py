@@ -10,8 +10,9 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics.pairwise import cosine_similarity
 import os
+from tempfile import NamedTemporaryFile
 from src.config import (
-    FEATURES_FILE, AUDIO_DNA_PCA_FILE, PCA_MODEL_FILE, SCALER_FILE,
+    AUDIO_DNA_INDEX_FILE, AUDIO_DNA_PCA_FILE, PCA_MODEL_FILE, SCALER_FILE,
     PROCESSED_DATA_DIR, PCA_COMPONENTS
 )
 from src.process_features import load_features
@@ -52,6 +53,9 @@ def determine_optimal_components(standardized_features: np.ndarray, variance_thr
     Returns:
         Optimal number of components
     """
+    if standardized_features.shape[0] < 2 or not np.any(standardized_features):
+        raise ValueError("PCA requires at least two tracks with differing features.")
+
     # Fit PCA with all components to analyze explained variance
     pca_full = PCA()
     pca_full.fit(standardized_features)
@@ -151,6 +155,19 @@ def save_models(pca: PCA, scaler: StandardScaler, audio_dna: np.ndarray):
     print(f"Saved Audio DNA to {AUDIO_DNA_PCA_FILE}")
 
 
+def save_query_index(audio_dna: np.ndarray, track_ids: list[str]) -> None:
+    """Publish the vectors and their IDs together for consistent queries."""
+    temporary_path = None
+    try:
+        with NamedTemporaryFile(dir=PROCESSED_DATA_DIR, suffix=".npz", delete=False) as output:
+            temporary_path = output.name
+            np.savez_compressed(output, vectors=audio_dna, track_ids=np.asarray(track_ids, dtype=str))
+        os.replace(temporary_path, AUDIO_DNA_INDEX_FILE)
+    finally:
+        if temporary_path and os.path.exists(temporary_path):
+            os.unlink(temporary_path)
+
+
 def main():
     """Main function to run the PCA training pipeline."""
     print("Starting PCA training for EigenBeats v1.0...")
@@ -160,6 +177,9 @@ def main():
 
     if standardized_features is None:
         return
+
+    if len(set(track_ids)) != len(track_ids):
+        raise ValueError("Track IDs must be unique. Rename audio files that share the same basename.")
 
     # Determine optimal number of components
     optimal_components = determine_optimal_components(standardized_features)
@@ -173,6 +193,7 @@ def main():
 
     # Save everything
     save_models(pca, scaler, audio_dna)
+    save_query_index(audio_dna, track_ids)
 
     print("PCA training completed successfully!")
     print(f"Audio DNA shape: {audio_dna.shape}")

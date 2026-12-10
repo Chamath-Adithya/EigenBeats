@@ -4,10 +4,9 @@ Finds similar songs to a given track using cosine similarity on Audio DNA vector
 """
 
 import numpy as np
-import pickle
 import argparse
 from sklearn.metrics.pairwise import cosine_similarity
-from src.config import AUDIO_DNA_PCA_FILE, PCA_MODEL_FILE, SCALER_FILE
+from src.config import AUDIO_DNA_INDEX_FILE, AUDIO_DNA_PCA_FILE
 from src.process_features import load_features
 import os
 
@@ -19,9 +18,13 @@ def load_audio_dna() -> tuple[np.ndarray, list]:
     Returns:
         Tuple of (audio_dna, track_ids)
     """
+    if os.path.exists(AUDIO_DNA_INDEX_FILE):
+        with np.load(AUDIO_DNA_INDEX_FILE, allow_pickle=False) as index:
+            return index["vectors"], index["track_ids"].tolist()
+
     if not os.path.exists(AUDIO_DNA_PCA_FILE):
         print(f"Audio DNA file {AUDIO_DNA_PCA_FILE} not found.")
-        print("Please run 'python src/models/train_pca.py' first to train the model.")
+        print("Please run 'python -m src.models.train_pca' first to train the model.")
         return None, []
 
     # Load Audio DNA
@@ -32,8 +35,7 @@ def load_audio_dna() -> tuple[np.ndarray, list]:
     _, track_ids = load_features()
 
     if len(track_ids) != audio_dna.shape[0]:
-        print("Warning: Mismatch between Audio DNA and track IDs length")
-        print(f"Audio DNA has {audio_dna.shape[0]} vectors, but {len(track_ids)} track IDs")
+        raise ValueError("Audio DNA and track IDs have different lengths. Retrain the PCA model.")
 
     return audio_dna, track_ids
 
@@ -64,10 +66,8 @@ def find_similar_songs(query_track_id: str, audio_dna: np.ndarray, track_ids: li
     # Compute cosine similarity with all other tracks
     similarities = cosine_similarity(query_vector, audio_dna)[0]
 
-    # Get indices of top similar tracks (excluding the query itself)
-    # Sort by similarity (descending), skip the first one (self-similarity = 1.0)
-    sorted_indices = np.argsort(similarities)[::-1]
-    top_indices = sorted_indices[1:top_k+1]  # Skip the first (self)
+    sorted_indices = np.argsort(-similarities, kind="stable")
+    top_indices = sorted_indices[sorted_indices != query_idx][:max(0, top_k)]
 
     # Create results list
     results = []
