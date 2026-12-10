@@ -4,7 +4,8 @@ EigenBeats finds acoustically similar audio clips in a local collection. It inde
 
 ## Try the listening demo
 
-Use Python 3.11 or 3.12.
+Use Python 3.11 or 3.12. From the repository checkout, install the
+experimental candidate into a local virtual environment.
 
 ```sh
 python -m venv .venv
@@ -51,6 +52,11 @@ python -m twine check --strict dist/*
 
 The earlier `python -m src.process_features`, `python -m src.models.train_pca`, and `python -m src.query` commands remain available for source checkouts. Their feature/model pickle files are trusted local artifacts. Re-extract and retrain when rebuilding an older catalog because the upgraded extractor uses fixed chroma tuning. Historical design notes are kept in [plan.md](plan.md). The implemented autoencoder encodes pooled features with one hidden layer. The spectrogram convolutional model in the historical plan remains a research design.
 
-The maintainer still needs to choose and document a project license before public package distribution or soliciting open-source contributions.
+[Version 0.2.0](CHANGELOG.md) is an experimental package candidate. The
+planned Apache-2.0 grant for first-party code is pending rights clearance.
+The wheel and source archive omit the tracked report and artwork, model weights,
+and recordings. The optional MERT checkpoint has separate noncommercial terms.
 
-The [FreeTZAN music benchmark](benchmarks/README.md) documents an artist-disjoint, track-attributed smoke run and external embedding comparisons.
+The [FreeTZAN music benchmark](benchmarks/README.md) documents an artist-disjoint, track-attributed smoke run. Two of six test
+tracks had cross-artist genre matches. Those two queries exercise the comparison
+pipeline and are too few to rank retrieval methods.
