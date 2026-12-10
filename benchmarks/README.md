@@ -13,6 +13,13 @@ CSV columns are `id,audio,artist,genre,split,license,source,attribution`. Audio 
 
 Use the [FMA dataset and its per-track terms](https://github.com/mdeff/fma) as a candidate subset. FMA metadata licensing and individual tracks have separate terms. Include only tracks with positively identified eligible licenses and retain attribution and source links. Keep audio and model weights out of Git. Generated waveforms can verify the pipeline without third-party assets. A representative music run is needed before drawing quality conclusions.
 
+For a small real-music smoke run, use [FreeTZAN](https://huggingface.co/datasets/gclef-cmu/freetzan), an FMA-derived set with track-level terms and artist-disjoint splits. Its preparation script pins the dataset revision, keeps only exact eligible license URLs, verifies the upstream checksums, and preserves credits and license URLs in the manifest. The restricted sample leaves very few eligible test queries. Treat it as a pipeline check.
+
+```sh
+python -m benchmarks.prepare_freetzan /tmp/eigen-freetzan
+python -m benchmarks.compare /tmp/eigen-freetzan/tracks.csv --k 1
+```
+
 | Candidate | Comparison |
 | --- | --- |
 | PCA | Existing standardized features and linear dimensionality reduction fitted on train only |
