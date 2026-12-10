@@ -28,3 +28,33 @@ python -m benchmarks.compare /tmp/eigen-freetzan/tracks.csv --k 1
 | [CLAP](https://arxiv.org/abs/2206.04769) | Contrastive audio/text baseline. Pin the exact audio encoder checkpoint and crop strategy. Check checkpoint terms and pretraining overlap. |
 
 External NPZ files contain Unicode `track_ids` and numeric `vectors`. The runner joins by ID and disallows pickle. Use the same clips and split for each model. Report genre-proxy macro Recall@K and HitRate@K, test query coverage and dimensions. Cross-artist genre agreement is a proxy. Evaluate labeled similarity pairs, extraction speed, search latency, memory and index size before replacing the default.
+
+## Phase 4 music-only comparison
+
+The pinned FreeTZAN recipe above yields 15 training tracks and six test
+tracks. Two test tracks have cross-artist genre matches. With Python 3.12
+and `docs/benchmark-constraints.txt`, use seed 42 and `--k 1`. The manifest
+from that run had SHA-256
+`396df928ec30d6045c15188e948e183b3fbdf936c9a51be29fdeb473e0548931`.
+The MFCC and chroma ablations use the same clips, train-only scaler,
+cross-artist candidates and cosine ranking as the other baselines.
+
+| Representation | Dimensions | Recall@1 | Hit rate@1 |
+| --- | ---: | ---: | ---: |
+| PCA | 14 | 0.50 | 0.50 |
+| Chroma only | 24 | 0.00 | 0.00 |
+| MFCC only | 40 | 1.00 | 1.00 |
+| Feature autoencoder | 14 | 0.00 | 0.00 |
+
+Each hit moves the measured hit rate by 0.50. The result checks the pipeline
+and gives no basis for choosing a winner. The ESC-10/YAMNet results concern
+environmental audio and use a different evaluation.
+
+[MERT-v1-95M](https://huggingface.co/m-a-p/MERT-v1-95M/tree/12af15fef9d0ac838c3f475bfbbf26d2060dd4f5)
+is a music-specific research candidate with CC BY-NC 4.0 terms, 24 kHz input
+and custom inference code. A research run should review that code and the
+checkpoint terms, pin the revision, select a layer and time pooling in advance,
+and record the chosen clip boundaries and preprocessing. MERT and CLAP were
+not run in this comparison and neither checkpoint is included in the package.
+Use the external NPZ interface on a larger license-verified collection before
+claiming a retrieval improvement.

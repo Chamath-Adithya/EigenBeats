@@ -12,6 +12,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.neural_network import MLPRegressor
 from sklearn.preprocessing import StandardScaler
 
+from src.config import CHROMA_BINS
 from src.feature_extraction import extract_audio_features
 
 LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-3.0"}
@@ -107,6 +108,8 @@ def main():
     encoded = np.tanh(x_test @ model.coefs_[0] + model.intercepts_[0])
     results = {
         "pca": score(pca.transform(x_test), test, args.k),
+        "chroma_only": score(x_test[:, -2 * CHROMA_BINS:], test, args.k),
+        "mfcc_only": score(x_test[:, :-2 * CHROMA_BINS], test, args.k),
         "feature_autoencoder_baseline": {
             **score(encoded, test, args.k),
             "converged": not any(issubclass(w.category, ConvergenceWarning) for w in caught),

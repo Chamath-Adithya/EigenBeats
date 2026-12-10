@@ -1,3 +1,4 @@
 include docs/evaluation.md
+include benchmarks/*.py benchmarks/README.md CHANGELOG.md
 include docs/benchmark-constraints.txt
 include scripts/fetch_esc10.py
