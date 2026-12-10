@@ -274,3 +274,7 @@ For large datasets, modify `src/process_features.py` to:
 ### Local model artifacts
 
 Retrain with `python -m src.models.train_pca` to generate a query index that stores vectors and track IDs together. Queries can still read legacy artifacts. Only load legacy feature and model pickles created locally or obtained from a trusted source.
+
+## Benchmark the embeddings
+
+The [comparison harness](benchmarks/README.md) evaluates PCA, a shallow feature autoencoder and externally extracted embeddings on the same artist-disjoint split. The spectrogram autoencoder described above is a design plan.
