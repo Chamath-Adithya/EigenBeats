@@ -60,3 +60,7 @@ and recordings. The optional MERT checkpoint has separate noncommercial terms.
 The [FreeTZAN music benchmark](benchmarks/README.md) documents an artist-disjoint, track-attributed smoke run. Two of six test
 tracks had cross-artist genre matches. Those two queries exercise the comparison
 pipeline and are too few to rank retrieval methods.
+
+## License
+
+First-party code and documentation are licensed under [Apache-2.0](LICENSE). See the [license scope](LICENSE-SCOPE.md) and [third-party materials](THIRD_PARTY_NOTICES.md).
