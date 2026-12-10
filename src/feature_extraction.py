@@ -38,7 +38,7 @@ def extract_mfcc(audio: np.ndarray, sr: int = SAMPLE_RATE, n_mfcc: int = MFCC_CO
         n_mfcc (int): Number of MFCC coefficients to extract.
 
     Returns:
-        np.ndarray: MFCC features (time x n_mfcc)
+        np.ndarray: MFCC features (n_mfcc x time)
     """
     mfcc = librosa.feature.mfcc(y=audio, sr=sr, n_mfcc=n_mfcc)
     return mfcc
@@ -56,7 +56,7 @@ def extract_chroma(audio: np.ndarray, sr: int = SAMPLE_RATE, n_chroma: int = CHR
     Returns:
         np.ndarray: Chroma features (n_chroma x time)
     """
-    chroma = librosa.feature.chroma_stft(y=audio, sr=sr, n_chroma=n_chroma)
+    chroma = librosa.feature.chroma_stft(y=audio, sr=sr, n_chroma=n_chroma, tuning=0.0)
     return chroma
 
 
@@ -66,7 +66,7 @@ def aggregate_features(features: np.ndarray) -> np.ndarray:
     mean and standard deviation across time.
 
     Args:
-        features (np.ndarray): Time-varying features (n_features x time or time x n_features)
+        features (np.ndarray): Time-varying features (n_features x time)
 
     Returns:
         np.ndarray: Aggregated features (2 * n_features,)
@@ -75,9 +75,6 @@ def aggregate_features(features: np.ndarray) -> np.ndarray:
         # If 1D, just return as is (though this shouldn't happen for our features)
         return features
 
-    # Ensure features are in (n_features, time) format
-    if features.shape[0] > features.shape[1]:
-        features = features.T
 
     mean_features = np.mean(features, axis=1)
     std_features = np.std(features, axis=1)
@@ -98,20 +95,18 @@ def extract_audio_features(file_path: str) -> Optional[np.ndarray]:
     """
     # Load audio
     audio, sr = load_audio(file_path)
-    if len(audio) == 0:
+    if len(audio) == 0 or not np.isfinite(audio).all():
         return None
 
     try:
-        # Extract MFCCs
-        mfcc = extract_mfcc(audio, sr)
-        mfcc_agg = aggregate_features(mfcc)
-
-        # Extract Chroma
-        chroma = extract_chroma(audio, sr)
-        chroma_agg = aggregate_features(chroma)
-
-        # Concatenate all features
-        features = np.concatenate([mfcc_agg, chroma_agg])
+        audio = librosa.util.fix_length(audio, size=max(2048, len(audio)))
+        power = np.abs(librosa.stft(audio)) ** 2
+        mel = librosa.feature.melspectrogram(S=power, sr=sr)
+        mfcc = librosa.feature.mfcc(S=librosa.power_to_db(mel), n_mfcc=MFCC_COEFFS)
+        chroma = librosa.feature.chroma_stft(
+            S=power, sr=sr, n_chroma=CHROMA_BINS, tuning=0.0,
+        )
+        features = np.concatenate([aggregate_features(mfcc), aggregate_features(chroma)])
 
         return features
 
